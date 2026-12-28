@@ -351,10 +351,14 @@ document.getElementById('btConnect').onclick = async function() {
            // bleDevice = await navigator.bluetooth.requestDevice({ 
              //   filters: [{ services: [RC_SERVICE_UUID] }, { services: [SERVICE_UUID] }] 
            // });
-              bleDevice = await navigator.bluetooth.requestDevice({
-                filters: [{ namePrefix: "M10-RC" }],
-                optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
-            });
+             bleDevice = await navigator.bluetooth.requestDevice({
+    filters: [
+        { namePrefix: "M10-RC" },
+        { services: [0x1ff8] },
+        { services: [SERVICE_UUID] }
+    ],
+    optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
+});
         }
         await connectToBleDevice();
     } catch (e) { 
