@@ -327,7 +327,7 @@ async function connectToBleDevice() {
         bleCharacteristic.addEventListener('characteristicvaluechanged', isRaceChrono ? onRaceChronoData : onPulseData);
 
         await bleCharacteristic.startNotifications();
-        bleStatus(isRaceChrono ? 'M10接続 データ待ち' : '旧BLE機接続');
+        bleStatus(isRaceChrono ? '接続 データ待ち' : '接続');
 
         bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
         bleDevice.addEventListener('gattserverdisconnected', onBleDisconnected);
