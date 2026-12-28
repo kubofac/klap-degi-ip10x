@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>KLAP DEGI x12.7 - FINAL REVISION</title>
+    <title>KLAP DEGI x12.8 - FINAL REVISION</title>
     <style>
         /* BLE再接続色変化・ライトモード（白背景 / 黒文字） */
         :root { 
@@ -94,7 +94,7 @@
     </div>
 
     <div id="debug-info">
-        LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span>
+        LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span> | <span id="ble-status">BLE v3</span>
     </div>
 
     <footer>
@@ -144,6 +144,8 @@ const cooldownMs = 15000;
 let bleDevice = null;
 let bleCharacteristic = null;
 let bleWatchdogTimeout = null;
+let bleRxCount = 0;
+function bleStatus(t) { document.getElementById('ble-status').textContent = t; }
 
 // RaceChrono DIY (GPSモジュールの BLE モード)
 const RC_SERVICE_UUID = 0x1ff8;
@@ -153,6 +155,7 @@ let rcPrevT = null, rcMs = 0, rcOffset = Infinity;
 function onRaceChronoData(e) {
     const d = e.target.value;
     if (d.byteLength < 20) return;
+    bleStatus('受信 ' + (++bleRxCount) + (d.getInt32(4, false) === 0x7FFFFFFF ? ' 未測位' : ' OK'));
 
     // GPSの時刻(毎時0分からの経過, 2ms単位)。受信の揺れに影響されない
     const t = (((d.getUint8(0) << 16) | (d.getUint8(1) << 8) | d.getUint8(2)) & 0x1FFFFF) * 2;
@@ -281,6 +284,7 @@ async function connectToBleDevice() {
 
     try {
         console.log("BLE接続試行中...");
+        bleStatus('接続中');
         const server = await bleDevice.gatt.connect();
         let service, isRaceChrono = true;
         try {
@@ -323,6 +327,7 @@ async function connectToBleDevice() {
         bleCharacteristic.addEventListener('characteristicvaluechanged', isRaceChrono ? onRaceChronoData : onPulseData);
 
         await bleCharacteristic.startNotifications();
+        bleStatus(isRaceChrono ? 'M10接続 データ待ち' : '旧BLE機接続');
 
         bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
         bleDevice.addEventListener('gattserverdisconnected', onBleDisconnected);
@@ -331,6 +336,7 @@ async function connectToBleDevice() {
 
     } catch (error) {
         console.warn("BLE接続失敗。自動再試行中...", error);
+        bleStatus('エラー: ' + error.message);
         setTimeout(connectToBleDevice, 500);
     }
 }
@@ -348,21 +354,10 @@ document.getElementById('btConnect').onclick = async function() {
         if (!bleDevice) {
             btn.style.backgroundColor = "var(--hrc-orange)";
             btn.style.color = "#fff";
-           // bleDevice = await navigator.bluetooth.requestDevice({ 
-             //   filters: [{ services: [RC_SERVICE_UUID] }, { services: [SERVICE_UUID] }] 
-           // });
-       //      bleDevice = await navigator.bluetooth.requestDevice({
-    //filters: [
-  //      { namePrefix: "M10-RC" },
-     //   { services: [0x1ff8] },
-     //   { services: [SERVICE_UUID] }
- //  ],
-//    optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
-//});
             bleDevice = await navigator.bluetooth.requestDevice({
-    filters: [{ services: [SERVICE_UUID] }],
-    optionalServices: [0x1ff8]
-});
+                filters: [{ namePrefix: "M10-RC" }, { services: [SERVICE_UUID] }],
+                optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
+            });
         }
         await connectToBleDevice();
     } catch (e) { 
