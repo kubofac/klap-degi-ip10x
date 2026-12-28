@@ -94,7 +94,7 @@
     </div>
 
     <div id="debug-info">
-        LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span> | <span id="ble-status">BLE v3</span>
+        LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span> | <span id="ble-status">BLE v4</span>
     </div>
 
     <footer>
@@ -148,8 +148,8 @@ let bleRxCount = 0;
 function bleStatus(t) { document.getElementById('ble-status').textContent = t; }
 
 // RaceChrono DIY (GPSモジュールの BLE モード)
-const RC_SERVICE_UUID = 0x1ff8;
-const RC_MAIN_UUID = 0x0003;
+const RC_SERVICE_UUID = "00001ff8-0000-1000-8000-00805f9b34fb";
+const RC_MAIN_UUID = "00000003-0000-1000-8000-00805f9b34fb";
 let rcPrevT = null, rcMs = 0, rcOffset = Infinity;
 
 function onRaceChronoData(e) {
@@ -355,14 +355,15 @@ document.getElementById('btConnect').onclick = async function() {
             btn.style.backgroundColor = "var(--hrc-orange)";
             btn.style.color = "#fff";
             bleDevice = await navigator.bluetooth.requestDevice({
-                filters: [{ namePrefix: "M10-RC" }, { services: [SERVICE_UUID] }],
-                optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
+                filters: [{ services: [SERVICE_UUID] }],
+                optionalServices: [RC_SERVICE_UUID]
             });
         }
         await connectToBleDevice();
     } catch (e) { 
         resetBleButtonVisual();
-        console.log("BLE接続キャンセル", e); 
+        console.log("BLE接続キャンセル", e);
+        bleStatus('選択エラー: ' + (e.message || e));
     }
 };
 
