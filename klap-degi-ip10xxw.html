@@ -93,9 +93,10 @@
         </div>
     </div>
 
-    <div id="debug-info">
-        LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span> | <span id="ble-status">BLE v4</span>
-    </div>
+<div id="debug-info">
+    LAT: <span id="debug-lat">0.000000</span> | LON: <span id="debug-lon">0.000000</span>
+    <span id="debug-extra"> | ACC: <span id="debug-acc">0</span>m | DIR: <span id="debug-dir">0</span> | <span id="ble-status">BLE v4</span></span>
+</div>
 
     <footer>
         <button id="btConnect">BLE</button>
@@ -548,6 +549,9 @@ window.onload = () => {
     });
     mainLoop();
 };
+   if (!new URLSearchParams(location.search).has('debug')) {
+    document.getElementById('debug-extra').style.display = 'none';
+} 
 </script>
 </body>
 </html>
