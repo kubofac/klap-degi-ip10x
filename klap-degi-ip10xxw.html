@@ -348,8 +348,12 @@ document.getElementById('btConnect').onclick = async function() {
         if (!bleDevice) {
             btn.style.backgroundColor = "var(--hrc-orange)";
             btn.style.color = "#fff";
-            bleDevice = await navigator.bluetooth.requestDevice({ 
-                filters: [{ services: [RC_SERVICE_UUID] }, { services: [SERVICE_UUID] }] 
+           // bleDevice = await navigator.bluetooth.requestDevice({ 
+             //   filters: [{ services: [RC_SERVICE_UUID] }, { services: [SERVICE_UUID] }] 
+           // });
+              bleDevice = await navigator.bluetooth.requestDevice({
+                filters: [{ namePrefix: "M10-RC" }],
+                optionalServices: [RC_SERVICE_UUID, SERVICE_UUID]
             });
         }
         await connectToBleDevice();
