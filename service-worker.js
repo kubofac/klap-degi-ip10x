@@ -5,6 +5,7 @@ const urlsToCache = [
   '/klap-degi-ip10x.html',
   '/klap-degi-ip10xw.html',
   '/klap-degi-ip10xxw.html',
+  '/klap-degi-ip10xx.html',
   '/manifest.json',
   '/service-worker.js',
   '/192.png',
